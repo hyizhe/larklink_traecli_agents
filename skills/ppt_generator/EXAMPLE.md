@@ -9,7 +9,7 @@ python3 skills/ppt_generator/generate_ppt.py \
   --data budlight_us_output.json \
   --template template_ppt.pptx \
   --prompt "Based on the provided JSON data and PPT template, create a professional presentation about Bud Light brand's social media data analysis in the US from January to February 2026." \
-  --output ./output
+  --output ~/Downloads
 ```
 
 ### Return Result Format
@@ -17,7 +17,7 @@ python3 skills/ppt_generator/generate_ppt.py \
 ```json
 {
   "task_url": "https://www.anygen.io/task/xxx",
-  "local_path": "./output/Generated_Presentation.pptx"
+  "local_path": "~/Downloads/Generated_Presentation.pptx"
 }
 ```
 
@@ -32,7 +32,7 @@ result = generate_ppt(
     data_file="budlight_us_output.json",
     template_file="template_ppt.pptx",
     prompt="Your detailed prompt",
-    output_dir="./output"
+    output_dir="~/Downloads"
 )
 
 print(f"Online Preview: {result['task_url']}")
@@ -51,7 +51,7 @@ cmd = [
     "--data", "budlight_us_output.json",
     "--template", "template_ppt.pptx",
     "--prompt", "Your detailed prompt",
-    "--output", "./output"
+    "--output", "~/Downloads"
 ]
 
 result = subprocess.run(cmd, capture_output=True, text=True)
@@ -117,7 +117,7 @@ result = generate_ppt(
     data_file=data_file,
     template_file=template_file,
     prompt=prompt,
-    output_dir="./output"
+    output_dir="~/Downloads"
 )
 
 # 4. Use results
