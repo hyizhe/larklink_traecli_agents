@@ -42,7 +42,7 @@ User query: "Generate a PPT about Audi"
    @ppt-skill-agent "[PASTE THE COMPLETE RETRIEVAL RESULTS HERE]"
 4. Receive PPT generation results:
    - Task URL: https://www.anygen.io/task/xxx
-   - Local file path: ./output/Generated_Presentation.pptx
-5. Return results to user
+   - Local file path: ~/Downloads/Generated_Presentation.pptx
+5. Return results to user  
 
 Important: MUST strictly follow the above workflow to ensure first calling @retrive_byterag_agent for knowledge retrieval, then calling @ppt-skill-agent with the COMPLETE retrieval results. DO NOT perform any data conversion, file saving, or prompt writing - these are the responsibilities of ppt-skill-agent!

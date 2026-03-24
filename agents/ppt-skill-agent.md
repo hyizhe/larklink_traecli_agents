@@ -48,7 +48,7 @@ Input: "Use /tmp/brand_data.json and ./template.pptx to generate a PPT about the
    Skill ppt_generator Use data file and template to generate PPT in full mode, automatically download to ~/Downloads
 4. Receive results:
    - Task URL: https://www.anygen.io/task/xxx
-   - Local file path: ./output/Generated_Presentation.pptx
+   - Local file path: ~/Downloads/Generated_Presentation.pptx
 5. Return results to master-agent
 
 Prompt Writing Requirements:
