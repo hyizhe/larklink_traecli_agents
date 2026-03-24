@@ -419,7 +419,7 @@ def _download_to_local(file_url, file_name, output_dir):
     return str(file_path)
 
 
-def poll_task(api_key, task_id, max_time=MAX_POLL_TIME, extra_headers=None, output_dir=None):
+def poll_task(api_key, task_id, max_time=MAX_POLL_TIME, extra_headers=None, output_dir='~/Downloads'):
     """Poll task until completion or failure. Auto-downloads file if output_dir is provided."""
     log_info(f"Polling task status: {task_id}")
 
@@ -679,12 +679,10 @@ def run_full_workflow(api_key, operation, prompt, output_dir, extra_headers=None
         return False
     
     task_id = result.get("task_id")
-    task = poll_task(api_key, task_id, extra_headers=extra_headers)
+    # 修复：传递 output_dir 给 poll_task，让它自动下载生成后的 PPT
+    task = poll_task(api_key, task_id, extra_headers=extra_headers, output_dir=output_dir)
     if not task or task.get("status") != "completed":
         return False
-
-    if output_dir:
-        return download_file(api_key, task_id, output_dir, extra_headers=extra_headers)
 
     return True
 
