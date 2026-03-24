@@ -79,11 +79,9 @@ Generate a new PPT for me based on the PPT template that I uploaded to you (Revi
 
 ### Phase 3: Create Task and Monitor
 
-You have two options:
+**Default Mode: Full Mode (Recommended) - Wait for Completion and Auto-Download**
 
-**Option 1: Full Mode (Recommended) - Wait for Completion and Auto-Download**
-
-Use the full mode to wait for completion and automatically download to `~/Downloads`:
+By default, use the full mode to wait for completion and automatically download to `~/Downloads`:
 
 ```bash
 python3 skills/ppt_generator/generate_ppt.py \
@@ -108,9 +106,9 @@ python3 skills/ppt_generator/generate_ppt.py \
 3. Takes about **10–15 minutes** — free to do other things.
 4. The PPT will be automatically downloaded to your Downloads folder when ready.
 
-**Option 2: Quick Mode - Return Task URL Immediately**
+**Quick Mode (Only if explicitly requested) - Return Task URL Immediately**
 
-Use the quick mode to get the task URL right away:
+Only use quick mode if the user explicitly requests it:
 
 ```bash
 python3 skills/ppt_generator/generate_ppt.py \

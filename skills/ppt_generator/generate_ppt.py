@@ -336,7 +336,7 @@ def _local_placeholder_generate(data_file_abs: str, template_file_abs: str, outp
                             pass
 
         # 输出目录
-        out_dir = Path(output_dir)
+        out_dir = Path(output_dir).expanduser()
         if not out_dir.is_absolute():
             out_dir = Path.cwd() / out_dir
         out_dir.mkdir(parents=True, exist_ok=True)
