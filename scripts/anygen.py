@@ -395,13 +395,13 @@ def _download_to_local(file_url, file_name, output_dir):
     log_info("Downloading file...")
 
     try:
-        response = requests.get(file_url, timeout=120, allow_redirects=False)
+        response = requests.get(file_url, timeout=120, allow_redirects=True)
         response.raise_for_status()
     except requests.RequestException as e:
         log_error(f"Download failed: {e}")
         return None
 
-    output_path = Path(output_dir)
+    output_path = Path(output_dir).expanduser()
     output_path.mkdir(parents=True, exist_ok=True)
 
     file_path = output_path / (file_name or "output")
