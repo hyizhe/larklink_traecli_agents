@@ -1,0 +1,13 @@
+mcp_servers:
+  byte-rag:
+    command: npx
+    args:
+      - "--registry"
+      - "https://bnpm.byted.org"
+      - "-y"
+      - "@byted/mcp-proxy@latest"
+    env:
+      MCP_SERVER_PSM: "flow.dataengine.byte_rag_mcp"
+      MCP_GATEWAY_REGION: "CN"
+      SERVICE_ACCOUNT_SECRET_KEY: "427c796e216e593bd9845a720837bb90"
+      MCP_SERVER_CALL_TOOL_PARAMS: "BYTERAG_TOKEN=BdDYg3I26IAmlZECQURSPUztSRNKrgz5"
