@@ -66,15 +66,25 @@ When the user provides files or wants to generate a PPT:
 
 ### Phase 2: Prepare the Prompt
 
-Based on the user's requirements and the data, create a detailed prompt that includes:
-- Data overview (source, time period, key metrics)
-- Required slide structure
-- Chart types (pie charts, bar charts, tables, etc.)
-- Style requirements (use the provided template)
+**CRITICAL: MUST USE THE FIXED PROMPT EXACTLY AS PROVIDED BELOW - DO NOT MODIFY IT IN ANY WAY!**
 
-Example prompt:
+Use this FIXED PROMPT for all PPT generation tasks:
+
 ```
-Generate a new PPT for me based on the PPT template that I uploaded to you (Revised Nutrl_Brand_Reputation.ppt). The JSON contains information about which pages need to be modified and the specific parts that require changes. Be careful, you should notice that: only the content and charts mentioned in the JSON need to be updated or generated. Otherwise don't generate or just ignore. And the charts style should be align with the ppt template, includes the Legend of each charts. Remember to use green color for the non-negative data, use red color for all negative data. And please add labels for x and y-axis for all charts (post cnt, vv, etc.), make sure all the legend show completely on the plot, not being cut. Make sure, for the bar chart, the non-negative portion should on top of the negative portion for each bar.
+任务：将json数据更新到我提供的ppt模板，最终生成新的PPT
+步骤：
+step1：读取json中的数据和信息
+step2：更新每一页的品牌名称、日期、国家、数据。notice: only the content and charts mentioned in the JSON need to be updated or generated. otherwise don't generate or just ignore.
+step3: 生成透明背景的图表（无背景色），按照template生成相应的饼状图和柱状图
+饼图要求：
+类别字段=segment，数值字段=value；输出百分比（2 位小数）。图例位置在饼图正上方，打横排布，扇区标签不显示，不与饼图或其他标签重叠。并在图例里显示百分比，扇区标签不显示，格式为： Negative: 0.99% 、 Non-negative: 99.01% （保留 2 位小数，必须完整显示）。标签和百分比不要截断。配色：Non-negative=#2ECC71，Negative=#FE2C55
+柱状图要求：
+堆叠柱状图，每个日期的柱子里，negative 在下，Non-negative 在上（确保绿色部分显示在红色之上，堆叠显示）。X轴为date，格式为01-01，Y轴的value 禁用科学计数法 ，强制显示为普通整数格式（如 2,700,000  而非 2.7e6 ）。Y轴数值标签完整露出，不被截断。网格线为虚线，浅灰色（如#888888），透明度降低（alpha=0.3~0.5），线宽调细（如1px）
+在 每个堆叠柱的最顶端（绿色部分上方） ，垂直（竖排）显示当日 Negative 占比，格式为 X.X% （如 25.0% ），字体稍小但清晰可见，不与柱体或其他标签重叠。配色：Non-negative=#2ECC71，Negative=#FE2C55。
+图例放在右上角（top-right），独立布局，不与柱体或其他标签重叠，必须完整显示，图例的字不被裁切，图例也不要遮挡百分比。
+添加X轴和Y轴名字，Video Views 柱状图：X轴标题 Date ，Y轴标题 Views 。Video Posts 柱状图：X轴标题 Date ，Y轴标题 Posts ，不要被剪裁，需要完整展示。
+按照json更新hot topic表格
+step4:重新检查每一步的要求是否已满足，检查所有数值、Y轴、X轴、图例的字是否完整显示，饼图/柱状图与其他标签或数字没有重叠。如果不满足要求，则调整内容。所有文字、图形、图例完整适配画布，无任何裁切和重叠。
 ```
 
 ### Phase 3: Create Task and Monitor
@@ -130,33 +140,6 @@ When the task completes:
 - Provide the **Task URL** for online preview and editing
 - Provide the **local file path** where the PPT was downloaded
 - Use natural language: "Your slides are ready! You can view them here: [URL]"
-
-## Prompt Writing Guidelines
-
-Prompt should include:
-1. Data overview (data source, time range, key metrics)
-2. PPT structure requirements (which pages are needed)
-3. Chart types (pie charts, bar charts, tables, etc.)
-4. Style requirements (use provided template)
-
-Example prompt:
-```
-Generate a new PPT for me based on the PPT template that I uploaded to you (Revised Nutrl_Brand_Reputation.ppt). The JSON contains information about which pages need to be modified and the specific parts that require changes. Be careful, you should notice that: only the content and charts mentioned in the JSON need to be updated or generated. Otherwise don't generate or just ignore. And the charts style should be align with the ppt template, includes the Legend of each charts. Remember to use green color for the non-negative data, use red color for all negative data. And please add labels for x and y-axis for all charts (post cnt, vv, etc.), make sure all the legend show completely on the plot, not being cut. Make sure, for the bar chart, the non-negative portion should on top of the negative portion for each bar.
-```
-
-## Return Information
-
-### Quick Mode (--quick)
-Returns immediately after successful task creation:
-- **task_id**: Task ID, can be used for subsequent status queries and downloads
-- **task_url**: Link for online preview and editing of PPT
-- **status**: "created" indicates task has been created
-- **local_path**: null (file not yet generated)
-
-### Full Mode
-Returns after successful completion:
-- **task_url**: Link for online preview and editing of PPT
-- **local_path**: Local location of the generated PPT file
 
 ## Notes
 
