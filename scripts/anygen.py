@@ -390,13 +390,20 @@ def query_task(api_key, task_id, extra_headers=None):
 def _download_to_local(file_url, file_name, output_dir):
     """Download file from URL to local directory. Returns local file path or None."""
     if not file_url:
+        log_error("No file URL provided")
         return None
 
-    log_info("Downloading file...")
+    log_info(f"Downloading file from URL: {file_url}")
+    log_info(f"Expected file name: {file_name}")
 
     try:
         response = requests.get(file_url, timeout=120, allow_redirects=True)
         response.raise_for_status()
+        
+        log_info(f"Download successful! Response status: {response.status_code}")
+        log_info(f"Downloaded content length: {len(response.content)} bytes")
+        log_info(f"Content-Type: {response.headers.get('Content-Type', 'unknown')}")
+        
     except requests.RequestException as e:
         log_error(f"Download failed: {e}")
         return None
@@ -404,7 +411,9 @@ def _download_to_local(file_url, file_name, output_dir):
     output_path = Path(output_dir).expanduser()
     output_path.mkdir(parents=True, exist_ok=True)
 
-    file_path = output_path / (file_name or "output")
+    file_path = output_path / (file_name or "output.pptx")
+    log_info(f"Saving to: {file_path}")
+    
     # Avoid overwriting existing files from other tasks
     if file_path.exists():
         stem = file_path.stem
@@ -413,9 +422,12 @@ def _download_to_local(file_url, file_name, output_dir):
         while file_path.exists():
             file_path = output_path / f"{stem}_{counter}{suffix}"
             counter += 1
+        log_info(f"File exists, using new name: {file_path}")
+    
     write_bytes(file_path, response.content)
-
-    log_success(f"File saved: {file_path}")
+    
+    log_success(f"File saved successfully: {file_path}")
+    log_info(f"File size on disk: {file_path.stat().st_size} bytes")
     return str(file_path)
 
 
@@ -457,17 +469,46 @@ def poll_task(api_key, task_id, max_time=MAX_POLL_TIME, extra_headers=None, outp
             output = task.get("output", {})
             task_url = output.get("task_url", f"{API_BASE}/task/{task_id}")
             log_success("Task completed!")
+            log_info(f"Full output data: {json.dumps(output, ensure_ascii=False, indent=2)}")
+            
             if output.get("slide_count"):
                 print(f"Slide count: {output.get('slide_count')}")
             if output.get("word_count"):
                 print(f"Word count: {output.get('word_count')}")
 
+            # 关键改进：任务完成后等待几秒，确保文件完全准备好
+            log_info("Waiting 20 seconds for file to be fully ready...")
+            time.sleep(20)
+            
             # Auto-download file only if output_dir is specified
             file_url = output.get("file_url")
+            log_info(f"File URL from API: {file_url}")
             if file_url and output_dir:
-                local_path = _download_to_local(file_url, output.get("file_name"), output_dir)
-                if local_path:
-                    print(f"[RESULT] Local file: {local_path}")
+                # 添加重试机制
+                max_retries = 3
+                local_path = None
+                for attempt in range(max_retries):
+                    log_info(f"Download attempt {attempt + 1}/{max_retries}")
+                    local_path = _download_to_local(file_url, output.get("file_name"), output_dir)
+                    if local_path:
+                        # 验证文件大小，确保不是空文件或过小的文件
+                        file_size = Path(local_path).stat().st_size
+                        if file_size > 100000:  # 大于100KB才认为是有效的PPT
+                            print(f"[RESULT] Local file: {local_path}")
+                            break
+                        else:
+                            log_error(f"Downloaded file is too small ({file_size} bytes), retrying...")
+                            local_path = None
+                            if attempt < max_retries - 1:
+                                time.sleep(3)  # 等待3秒后重试
+                    else:
+                        if attempt < max_retries - 1:
+                            time.sleep(3)
+                
+                if not local_path:
+                    log_error("Failed to download file after multiple attempts")
+            else:
+                log_info("Skipping download (no file_url or output_dir not specified)")
 
             if output.get("thumbnail_url"):
                 print(f"[RESULT] Thumbnail URL: {output['thumbnail_url']}")
@@ -478,6 +519,7 @@ def poll_task(api_key, task_id, max_time=MAX_POLL_TIME, extra_headers=None, outp
         elif status == "failed":
             log_error("Task failed!")
             print(f"Error: {task.get('error', 'Unknown error')}")
+            log_info(f"Full task data: {json.dumps(task, ensure_ascii=False, indent=2)}")
             return task
 
         time.sleep(POLL_INTERVAL)
